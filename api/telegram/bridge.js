@@ -2,17 +2,18 @@ import {
 	BOT_COMMANDS,
 	callTelegramApi,
 	isValidBotToken,
+	verifyWebhookSecret,
 } from "../../lib/bot-engine.js";
 
 function resolveToken(req, body) {
 	const headerToken = req.headers["x-bot-token"];
 	if (typeof headerToken === "string" && headerToken.trim()) {
-		return headerToken.trim();
+		return { token: headerToken.trim(), fromServerEnv: false };
 	}
 	if (typeof body?.botToken === "string" && body.botToken.trim()) {
-		return body.botToken.trim();
+		return { token: body.botToken.trim(), fromServerEnv: false };
 	}
-	return process.env.TELEGRAM_BOT_TOKEN || "";
+	return { token: process.env.TELEGRAM_BOT_TOKEN || "", fromServerEnv: true };
 }
 
 export default async function handler(req, res) {
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
 			? JSON.parse(req.body || "{}")
 			: req.body || {};
 	const action = String(body.action || "");
-	const token = resolveToken(req, body);
+	const { token, fromServerEnv } = resolveToken(req, body);
 
 	if (!token) {
 		return res.status(400).json({
@@ -41,6 +42,23 @@ export default async function handler(req, res) {
 			error:
 				"Format token tidak valid. Contoh format dari @BotFather: 123456789:AAH...",
 		});
+	}
+
+	if (fromServerEnv && action !== "verify") {
+		const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+		const providedSecret = String(
+			req.headers["x-webhook-secret"] || body.secretToken || "",
+		).trim();
+		if (
+			!expectedSecret ||
+			!verifyWebhookSecret(expectedSecret, providedSecret)
+		) {
+			return res.status(401).json({
+				ok: false,
+				error:
+					"Aksi ini dilindungi. Masukkan Bot Token atau Webhook Secret Token Anda untuk menjalankan perubahan dari Web UI.",
+			});
+		}
 	}
 
 	const host = req.headers["x-forwarded-host"] || req.headers.host || "";
