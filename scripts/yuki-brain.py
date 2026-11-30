@@ -643,7 +643,7 @@ def execute_bridge_job(job: dict) -> tuple[str, str]:
         return ("done" if rc == 0 else "error"), out[:3000]
 
     if cap == "drive_search":
-        rc, out = run_opt(["gdrive", "readonly", "search", query or target], timeout=12)
+        rc, out = run_opt(["gdrive", "readonly", "search", "--name-contains", query or target], timeout=12)
         return ("done" if rc == 0 else "error"), out[:3000]
 
     if cap == "drive_read":
@@ -909,7 +909,7 @@ def cmd_daemon() -> None:
                     print(f"[yuki-daemon] heartbeat/watch error: {exc}", file=sys.stderr, flush=True)
                     last_hb = now
 
-            time.sleep(1.5)
+            time.sleep(0.7)
     finally:
         PID_FILE.unlink(missing_ok=True)
 

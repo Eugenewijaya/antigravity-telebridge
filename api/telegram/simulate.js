@@ -20,14 +20,17 @@ export default async function handler(req, res) {
 		? String(body.chatId || "web-simulator")
 		: "web-simulator";
 
+	const diagnostics = isAuthedBridge ? {} : null;
 	const reply = await handleBotInput(input, {
 		mode: "simulator",
 		chatId: safeChatId,
 		region: process.env.VERCEL_REGION || "vercel-hobby",
+		...(diagnostics ? { diagnostics } : {}),
 	});
 	return res.status(200).json({
 		ok: true,
 		input,
 		reply,
+		...(diagnostics ? { diagnostics } : {}),
 	});
 }
