@@ -1,6 +1,6 @@
 import { handleBotInput } from "../../lib/bot-engine.js";
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
 	if (req.method !== "POST") {
 		return res.status(405).json({ ok: false, error: "Method not allowed" });
 	}
@@ -9,7 +9,7 @@ export default function handler(req, res) {
 			? JSON.parse(req.body || "{}")
 			: req.body || {};
 	const input = String(body.input || "/start");
-	const reply = handleBotInput(input, {
+	const reply = await handleBotInput(input, {
 		mode: "simulator",
 		region: process.env.VERCEL_REGION || "vercel-hobby",
 	});

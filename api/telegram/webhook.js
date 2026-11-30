@@ -46,7 +46,7 @@ export default async function handler(req, res) {
 		if (update.callback_query) {
 			const cq = update.callback_query;
 			const chatId = cq.message?.chat?.id;
-			const reply = handleBotInput(cq.data || "", { mode: "webhook" });
+			const reply = await handleBotInput(cq.data || "", { mode: "webhook" });
 			await callTelegramApi(botToken, "answerCallbackQuery", {
 				callback_query_id: cq.id,
 			});
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
 
 		const msg = update.message || update.edited_message;
 		if (msg?.chat?.id && typeof msg.text === "string") {
-			const reply = handleBotInput(msg.text, { mode: "webhook" });
+			const reply = await handleBotInput(msg.text, { mode: "webhook" });
 			await callTelegramApi(botToken, "sendMessage", {
 				chat_id: msg.chat.id,
 				...reply,
