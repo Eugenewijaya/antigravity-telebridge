@@ -185,6 +185,7 @@ test("/search escapes HTML safely and /help lists all 12 commands", async () => 
 
 	const help = await handleBotInput("/help");
 	assert.equal(BOT_COMMANDS.length, 12);
+	assert.match(help.text, /chat santai/);
 	assert.equal(
 		escapeHtml('<a href="x">&</a>'),
 		"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
