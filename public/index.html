@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Antigravity TeleBridge — Studio Bot Telegram 24/7 di Vercel</title>
+	<meta name="description" content="Hubungkan Google Antigravity IDE dan katalog 85 repositori otonom ke Telegram Bot 24/7 secara gratis melalui Vercel Serverless Webhook." />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+	<header class="masthead">
+		<div class="masthead-inner">
+			<a href="#top" class="brand" aria-label="Antigravity TeleBridge">
+				<span class="brand-mark" aria-hidden="true">
+					<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M21.5 3.5L2.8 10.7c-.8.3-.8 1.5.1 1.7l4.8 1.5 1.8 5.4c.2.7 1.1.9 1.6.4l2.7-2.6 4.7 3.4c.7.5 1.6.1 1.8-.7L23 4.8c.2-.9-.7-1.6-1.5-1.3z"/>
+						<path d="M8.5 13.8L18.5 7.5"/>
+					</svg>
+				</span>
+				<span class="brand-text">
+					<span class="brand-name">Antigravity TeleBridge</span>
+					<span class="brand-sub">Vercel Serverless · Rp 0 Forever</span>
+				</span>
+			</a>
+
+			<nav class="nav-tabs" aria-label="Navigasi utama">
+				<button type="button" class="nav-tab is-active" id="tabBridge" data-view="bridge">Bridge &amp; Webhook</button>
+				<button type="button" class="nav-tab" id="tabSimulator" data-view="simulator">Bot Simulator</button>
+				<button type="button" class="nav-tab" id="tabCatalog" data-view="catalog">85-Repo Dispatch</button>
+			</nav>
+
+			<div class="masthead-actions">
+				<div class="status-indicator" id="globalStatus" data-state="standby" title="Status koneksi bot Telegram">
+					<span class="status-dot" aria-hidden="true"></span>
+					<span id="globalStatusLabel">Siap Dihubungkan</span>
+				</div>
+				<button type="button" class="icon-btn" id="btnThemeToggle" aria-label="Ganti tema terang atau gelap" title="Ganti Tema">
+					<svg aria-hidden="true" focusable="false" id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<circle cx="12" cy="12" r="4"/>
+						<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</header>
+
+	<div class="app-shell" id="top">
+		<section class="hero">
+			<div>
+				<p class="hero-eyebrow">Vercel Hobby Free Tier · Antigravity Cloud OS</p>
+				<h1>Kendali <em>Telegram 24/7</em> untuk ekosistem Antigravity Anda.</h1>
+				<p class="hero-lead">
+					Pasang webhook bot dari <strong>@BotFather</strong> dalam satu klik, uji seluruh 12 perintah interaktif langsung di browser, dan kirim skrip instalasi dari 85 repositori terverifikasi ke chat Telegram Anda — tanpa server berbayar.
+				</p>
+			</div>
+
+			<aside class="telemetry-panel" aria-label="Telemetri endpoint Vercel">
+				<div class="telemetry-row">
+					<span class="telemetry-label">Webhook Endpoint</span>
+					<span class="telemetry-val" id="teleEndpoint">/api/telegram/webhook</span>
+				</div>
+				<div class="telemetry-row">
+					<span class="telemetry-label">Env Vercel Token</span>
+					<span class="telemetry-val" id="teleEnvToken">Memeriksa...</span>
+				</div>
+				<div class="telemetry-row">
+					<span class="telemetry-label">Katalog Terhubung</span>
+					<span class="telemetry-val" id="teleCatalog">85 Repos · 4.21M★</span>
+				</div>
+				<div class="telemetry-row">
+					<span class="telemetry-label">Biaya Infrastruktur</span>
+					<span class="telemetry-val is-good">Rp 0 / Gratis Selamanya</span>
+				</div>
+			</aside>
+		</section>
+
+		<main>
+			<!-- ==================== VIEW 1: BRIDGE & WEBHOOK ==================== -->
+			<section class="view-panel is-visible" id="viewBridge" aria-labelledby="tabBridge">
+				<div class="bridge-grid">
+					<div class="surface-card">
+						<div class="card-head">
+							<div>
+								<h2>Konfigurasi Bot &amp; Webhook 24/7</h2>
+								<p>Token dikirim aman via HTTPS ke fungsi serverless Anda dan tidak pernah disimpan ke repositori GitHub.</p>
+							</div>
+						</div>
+
+						<!-- Step 01 -->
+						<div class="step-block">
+							<div class="step-header">
+								<span class="step-num">01</span>
+								<h3 class="step-title">Hubungkan Token dari @BotFather</h3>
+							</div>
+
+							<div class="field">
+								<div class="field-label-row">
+									<label for="inputBotToken">Telegram Bot Token</label>
+									<button type="button" class="btn btn-secondary btn-sm" id="btnToggleToken">Tampilkan</button>
+								</div>
+								<input
+									id="inputBotToken"
+									class="input is-mono"
+									type="password"
+									autocomplete="off"
+									spellcheck="false"
+									placeholder="123456789:AAHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+								/>
+								<p class="field-hint" id="tokenEnvHint">
+									Belum punya bot? Buka <strong>@BotFather</strong> di Telegram, kirim <code>/newbot</code>, lalu tempel tokennya di sini.
+								</p>
+							</div>
+
+							<div class="field">
+								<div class="field-label-row">
+									<label for="inputSecretToken">Webhook Secret Token (Opsional — Direkomendasikan)</label>
+									<button type="button" class="btn btn-secondary btn-sm" id="btnGenSecret">Buat Acak</button>
+								</div>
+								<input
+									id="inputSecretToken"
+									class="input is-mono"
+									type="text"
+									autocomplete="off"
+									spellcheck="false"
+									placeholder="Klik 'Buat Acak' untuk mengamankan header webhook"
+								/>
+							</div>
+
+							<div class="btn-row">
+								<button type="button" class="btn btn-ink" id="btnVerifyBot">Verifikasi Bot (getMe)</button>
+								<button type="button" class="btn btn-secondary" id="btnRegisterCommands">Sinkronkan 12 Menu Perintah</button>
+							</div>
+
+							<div class="bot-banner" id="botIdentityBanner" role="status">
+								<div>
+									Terverifikasi sebagai <strong id="botUsername">@bot</strong>
+									<span id="botMetaDetail"></span>
+								</div>
+								<span id="botWebhookBadge"></span>
+							</div>
+						</div>
+
+						<!-- Step 02 -->
+						<div class="step-block">
+							<div class="step-header">
+								<span class="step-num">02</span>
+								<h3 class="step-title">Aktifkan Webhook Serverless Vercel</h3>
+							</div>
+
+							<div class="endpoint-box">
+								<code id="webhookUrlDisplay">https://antigravity-telebridge.vercel.app/api/telegram/webhook</code>
+								<button type="button" class="btn btn-secondary btn-sm" id="btnCopyWebhook">Salin URL</button>
+							</div>
+
+							<div class="btn-row">
+								<button type="button" class="btn btn-primary" id="btnActivateWebhook">Aktifkan Webhook 24/7</button>
+								<button type="button" class="btn btn-danger-ghost" id="btnDeleteWebhook">Putuskan Webhook</button>
+							</div>
+						</div>
+
+						<!-- Step 03 -->
+						<div class="step-block">
+							<div class="step-header">
+								<span class="step-num">03</span>
+								<h3 class="step-title">Simpan Permanen ke Vercel Env (Agar Aktif Tanpa Browser)</h3>
+							</div>
+							<p class="field-hint" style="margin-bottom: 10px;">
+								Agar webhook <code>/api/telegram/webhook</code> membalas pesan secara otonom 24/7, simpan token Anda sebagai Environment Variable terenkripsi di Vercel CLI:
+							</p>
+							<pre class="code-block" id="vercelCliSnippet">vercel env add TELEGRAM_BOT_TOKEN production
+vercel env add TELEGRAM_WEBHOOK_SECRET production
+vercel --prod</pre>
+							<div class="btn-row" style="margin-top: 10px;">
+								<button type="button" class="btn btn-secondary btn-sm" id="btnCopyCli">Salin Perintah Vercel CLI</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right Column: Direct Dispatch -->
+					<div class="surface-card">
+						<div class="card-head">
+							<div>
+								<h2>Kirim Pesan Langsung ke Telegram</h2>
+								<p>Uji pengiriman notifikasi, kartu skrip, atau laporan build ke chat atau grup Anda.</p>
+							</div>
+						</div>
+
+						<div class="step-block">
+							<div class="field">
+								<div class="field-label-row">
+									<label for="inputChatId">Target Chat ID</label>
+									<button type="button" class="btn btn-secondary btn-sm" id="btnDetectChat">Deteksi Otomatis</button>
+								</div>
+								<input
+									id="inputChatId"
+									class="input is-mono"
+									type="text"
+									placeholder="Contoh: 123456789 atau @channel_anda"
+								/>
+								<p class="field-hint">Tip: Cek ID Telegram pribadi Anda dengan mengirim pesan ke <strong>@userinfobot</strong>.</p>
+							</div>
+
+							<div class="field">
+								<span class="field-label" style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">Template Cepat</span>
+								<div class="preset-row">
+									<button type="button" class="preset-chip" data-preset="ping">Tes Koneksi</button>
+									<button type="button" class="preset-chip" data-preset="bootstrap">1-Line Cloud Bootstrap</button>
+									<button type="button" class="preset-chip" data-preset="video">Top Video Tools</button>
+									<button type="button" class="preset-chip" data-preset="free">Ringkasan Stack Gratis</button>
+								</div>
+							</div>
+
+							<div class="field">
+								<label for="inputDispatchText">Isi Pesan (Mendukung HTML Telegram: &lt;b&gt;, &lt;code&gt;, &lt;a&gt;)</label>
+								<textarea
+									id="inputDispatchText"
+									class="textarea is-mono"
+									placeholder="Tulis pesan atau pilih template cepat di atas..."
+								></textarea>
+							</div>
+
+							<div class="btn-row">
+								<button type="button" class="btn btn-primary" id="btnSendDispatch">Kirim ke Telegram</button>
+								<button type="button" class="btn btn-secondary" id="btnPreviewInSim">Pratinjau di Simulator</button>
+							</div>
+						</div>
+
+						<div class="step-block">
+							<div class="inline-note">
+								<strong>Privasi &amp; Keamanan Token:</strong> Token yang Anda ketik hanya disimpan sementara di <code>sessionStorage</code> browser Anda dan tidak pernah tertulis ke repositori GitHub maupun log server. Setelah diset via <code>vercel env add</code>, kolom token di UI bahkan bisa dikosongkan.
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- ==================== VIEW 2: BOT SIMULATOR ==================== -->
+			<section class="view-panel" id="viewSimulator" aria-labelledby="tabSimulator">
+				<div class="sim-grid">
+					<aside class="surface-card">
+						<div class="card-head">
+							<div>
+								<h2>Palet Perintah Bot</h2>
+								<p>Klik perintah mana saja untuk menguji respons mesin webhook secara langsung.</p>
+							</div>
+						</div>
+						<div class="cmd-list" id="simCommandList">
+							<button type="button" class="cmd-item" data-cmd="/start">
+								<code>/start</code>
+								<span>Menu utama dengan tombol inline interaktif</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/stack">
+								<code>/stack</code>
+								<span>Ringkasan seluruh 6 pilar (85 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/video">
+								<code>/video</code>
+								<span>Video Editing &amp; Motion Graphics (18 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/swe">
+								<code>/swe</code>
+								<span>Autonomous SWE &amp; AST Graph (17 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/antislop">
+								<code>/antislop</code>
+								<span>Anti-Slop UI, Humanizer &amp; SAST (12 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/browser">
+								<code>/browser</code>
+								<span>Browser Automation &amp; Scraping Gratis (12 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/cloud">
+								<code>/cloud</code>
+								<span>Testing, Debug &amp; Vercel/GCP (15 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/native">
+								<code>/native</code>
+								<span>Plugin Native Antigravity IDE (11 repos)</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/search ffmpeg">
+								<code>/search ffmpeg</code>
+								<span>Uji pencarian teks penuh di 85 repositori</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/bootstrap">
+								<code>/bootstrap</code>
+								<span>Skrip 1-baris setup global remote cloud</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="/status">
+								<code>/status</code>
+								<span>Cek status serverless Vercel &amp; biaya Rp 0</span>
+							</button>
+						</div>
+					</aside>
+
+					<div class="surface-card chat-frame">
+						<div class="chat-header">
+							<div class="chat-peer">
+								<span class="chat-avatar" aria-hidden="true">AG</span>
+								<div>
+									<div class="chat-peer-name" id="simBotTitle">Antigravity TeleBridge Bot</div>
+									<div class="chat-peer-status">bot · mesin webhook live</div>
+								</div>
+							</div>
+							<button type="button" class="btn btn-secondary btn-sm" id="btnResetSim">Bersihkan Chat</button>
+						</div>
+
+						<div class="chat-stream" id="chatStream" aria-live="polite"></div>
+
+						<form class="chat-composer" id="simForm">
+							<input
+								id="simInput"
+								class="input is-mono"
+								type="text"
+								autocomplete="off"
+								placeholder="Ketik perintah (/video, /search whisper, atau kata kunci)..."
+							/>
+							<button type="submit" class="btn btn-primary" id="btnSimSend">Kirim</button>
+						</form>
+					</div>
+				</div>
+			</section>
+
+			<!-- ==================== VIEW 3: 85-REPO DISPATCH ==================== -->
+			<section class="view-panel" id="viewCatalog" aria-labelledby="tabCatalog">
+				<div class="catalog-toolbar">
+					<div class="catalog-filters">
+						<input
+							id="catalogSearch"
+							class="input"
+							type="search"
+							placeholder="Cari dari 85 repositori terverifikasi (contoh: hyperframes, bang-motion, unslop, playwright, cloud-run)..."
+						/>
+						<select id="catalogType" class="select" aria-label="Filter tipe repositori">
+							<option value="all">Semua Tipe</option>
+							<option value="SKILL.md">SKILL.md</option>
+							<option value="Native Antigravity Plugin">Antigravity Plugin</option>
+							<option value="MCP Server">MCP Server</option>
+							<option value="CLI Engine">CLI Engine</option>
+						</select>
+						<select id="catalogSort" class="select" aria-label="Urutkan repositori">
+							<option value="id">Urutan Kurasi (#1–#85)</option>
+							<option value="stars">Stars Tertinggi</option>
+							<option value="name">Nama A–Z</option>
+						</select>
+					</div>
+					<fieldset class="pillar-pills" id="catalogPillars" style="border:0;padding:0;margin:0;" aria-label="Filter domain"></fieldset>
+				</div>
+
+				<div class="repo-grid" id="catalogGrid"></div>
+			</section>
+		</main>
+
+		<footer class="footer">
+			<div>Antigravity TeleBridge · Berjalan 100% gratis di Vercel Hobby Serverless</div>
+			<div style="display:flex;gap:16px;flex-wrap:wrap;">
+				<a href="https://github.com/Eugenewijaya/antigravity-telebridge" target="_blank" rel="noopener">GitHub TeleBridge</a>
+				<a href="https://github.com/Eugenewijaya/antigravity-autonomous-stack" target="_blank" rel="noopener">85-Repo Stack</a>
+				<a href="https://drive.google.com/drive/folders/1ke7UfXe9NP7bP3H1aEgDkZRicWy6Scz1" target="_blank" rel="noopener">Drive Hub</a>
+			</div>
+		</footer>
+	</div>
+
+	<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+	<script type="module" src="/app.js"></script>
+</body>
+</html>
