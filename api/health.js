@@ -17,6 +17,7 @@ export default function handler(req, res) {
 		envConfigured: {
 			botToken: Boolean(process.env.TELEGRAM_BOT_TOKEN),
 			webhookSecret: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
+			geminiFlash: Boolean(process.env.GEMINI_API_KEY),
 			defaultChatId: Boolean(process.env.TELEGRAM_DEFAULT_CHAT_ID),
 		},
 		webhookUrl: origin

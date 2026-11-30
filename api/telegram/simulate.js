@@ -11,6 +11,7 @@ export default async function handler(req, res) {
 	const input = String(body.input || "/start");
 	const reply = await handleBotInput(input, {
 		mode: "simulator",
+		chatId: String(body.chatId || "web-simulator"),
 		region: process.env.VERCEL_REGION || "vercel-hobby",
 	});
 	return res.status(200).json({
