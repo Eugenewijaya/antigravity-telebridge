@@ -883,6 +883,7 @@ def cmd_daemon() -> None:
     PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
 
     print(f"[yuki-daemon] Starting Antigravity Full-Access Bridge + Auto-Learn Watcher (PID {os.getpid()})", flush=True)
+    send_heartbeat()
     scan = cmd_learn(notify=False, quiet=False)
     send_heartbeat(scan)
     last_fp = compute_watch_fingerprint()
