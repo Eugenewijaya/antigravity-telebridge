@@ -17,10 +17,14 @@ export default function handler(req, res) {
 		envConfigured: {
 			botToken: Boolean(process.env.TELEGRAM_BOT_TOKEN),
 			webhookSecret: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET),
-			geminiFlash: Boolean(process.env.GEMINI_API_KEY),
+			geminiApi: Boolean(process.env.GEMINI_API_KEY),
 			cloudMemory: Boolean(process.env.FIREBASE_SA_JSON),
-			defaultChatId: Boolean(process.env.TELEGRAM_DEFAULT_CHAT_ID),
+			ownerLocked: Boolean(process.env.OWNER_TELEGRAM_ID),
+			bridgeNotify: Boolean(process.env.YUKI_BRIDGE_SECRET),
+			githubApi: Boolean(process.env.GITHUB_TOKEN),
+			vercelApi: Boolean(process.env.VERCEL_API_TOKEN),
 		},
+		baseModel: "gemini-4-hydrogen",
 		webhookUrl: origin
 			? `${origin}/api/telegram/webhook`
 			: "/api/telegram/webhook",

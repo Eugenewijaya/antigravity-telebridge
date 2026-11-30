@@ -64,6 +64,12 @@ export default async function handler(req, res) {
 
 		const msg = update.message || update.edited_message;
 		if (msg?.chat?.id && typeof msg.text === "string") {
+			// Show live "typing..." indicator immediately while tools run
+			callTelegramApi(botToken, "sendChatAction", {
+				chat_id: msg.chat.id,
+				action: "typing",
+			}).catch(() => {});
+
 			const reply = await handleBotInput(msg.text, {
 				mode: "webhook",
 				chatId: msg.chat.id,

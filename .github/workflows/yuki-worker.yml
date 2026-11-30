@@ -1,0 +1,101 @@
+name: Yuki Remote Cloud Worker (Rp 0)
+
+on:
+  repository_dispatch:
+    types: [yuki_execute]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target repository name under Eugenewijaya"
+        required: true
+        default: "antigravity-telebridge"
+      actionType:
+        description: "Action type (run_project_checks | antigravity_task)"
+        required: true
+        default: "run_project_checks"
+      details:
+        description: "Task details"
+        required: false
+        default: "Run verification suite"
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resolve payload
+        id: meta
+        env:
+          DISPATCH_TARGET: ${{ github.event.client_payload.target || inputs.target }}
+          DISPATCH_ACTION: ${{ github.event.client_payload.actionType || inputs.actionType }}
+          DISPATCH_TITLE: ${{ github.event.client_payload.title || 'Yuki Cloud Worker Task' }}
+          DISPATCH_DETAILS: ${{ github.event.client_payload.details || inputs.details }}
+        run: |
+          SAFE_TARGET=$(echo "$DISPATCH_TARGET" | tr -cd 'A-Za-z0-9._-')
+          echo "target=${SAFE_TARGET:-antigravity-telebridge}" >> "$GITHUB_OUTPUT"
+          echo "action=${DISPATCH_ACTION:-run_project_checks}" >> "$GITHUB_OUTPUT"
+          echo "title=${DISPATCH_TITLE}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          repository: Eugenewijaya/${{ steps.meta.outputs.target }}
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run automated repository checks
+        id: run
+        continue-on-error: true
+        run: |
+          OUT=""
+          if [ -f package.json ]; then
+            if [ -f package-lock.json ]; then npm ci --silent || true; fi
+            if grep -q '"test"' package.json; then
+              OUT=$(npm test 2>&1 | tail -n 25)
+            else
+              OUT="package.json ditemukan, tidak ada script test."
+            fi
+          else
+            OUT="Repo berhasil dicek ($(git rev-parse --short HEAD))."
+          fi
+          {
+            echo "summary<<EOF"
+            echo "$OUT"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Report result to Miss Yuki Telegram
+        if: always() && secrets.YUKI_BRIDGE_SECRET != ''
+        env:
+          BRIDGE_SECRET: ${{ secrets.YUKI_BRIDGE_SECRET }}
+          SUMMARY: ${{ steps.run.outputs.summary }}
+          TARGET: ${{ steps.meta.outputs.target }}
+          TITLE: ${{ steps.meta.outputs.title }}
+          OUTCOME: ${{ steps.run.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          icon = "✅" if os.environ.get("OUTCOME") == "success" else "⚠️"
+          msg = (
+              f"{icon} <b>Yuki Cloud Worker selesai</b> ({os.environ.get('TARGET')})\n"
+              f"<i>{os.environ.get('TITLE')}</i>\n\n"
+              f"<code>{os.environ.get('SUMMARY', '')[:1200]}</code>"
+          )
+          req = urllib.request.Request(
+              "https://antigravity-telebridge.vercel.app/api/telegram/notify",
+              data=json.dumps({"text": msg}).encode("utf-8"),
+              method="POST",
+              headers={
+                  "Content-Type": "application/json",
+                  "X-Yuki-Bridge-Secret": os.environ["BRIDGE_SECRET"],
+              },
+          )
+          with urllib.request.urlopen(req, timeout=15) as r:
+              print("Notify HTTP:", r.status)
+          PY

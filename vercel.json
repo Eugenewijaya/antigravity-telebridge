@@ -3,7 +3,8 @@
   "outputDirectory": "public",
   "functions": {
     "api/**/*.js": {
-      "includeFiles": "data/**"
+      "includeFiles": "data/**",
+      "maxDuration": 30
     }
   },
   "headers": [
