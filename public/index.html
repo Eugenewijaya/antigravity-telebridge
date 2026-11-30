@@ -248,45 +248,41 @@ vercel --prod</pre>
 							</div>
 						</div>
 						<div class="cmd-list" id="simCommandList">
-							<button type="button" class="cmd-item" data-cmd="/start">
-								<code>/start</code>
-								<span>Sapa Miss Yuki &amp; tombol kendali global</span>
+							<button type="button" class="cmd-item" data-cmd="halo yuki">
+								<code>"halo yuki"</code>
+								<span>Coba chat santai tanpa slash command</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="cek semua proyek dong">
+								<code>"cek semua proyek dong"</code>
+								<span>Pantau semua repo GitHub pakai bahasa biasa</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="bagusnya pakai model apa buat bikin UI?">
+								<code>"pakai model apa buat UI?"</code>
+								<span>Minta saran model hemat kuota secara natural</span>
+							</button>
+							<button type="button" class="cmd-item" data-cmd="bikin rencana rapihin halaman utama outing-sci-2026">
+								<code>"bikin rencana ..."</code>
+								<span>Susun rencana kerja ringkas + konfirmasi</span>
 							</button>
 							<button type="button" class="cmd-item" data-cmd="/brief">
 								<code>/brief</code>
-								<span>Briefing harian lintas semua proyek Boss</span>
-							</button>
-							<button type="button" class="cmd-item" data-cmd="/projects">
-								<code>/projects</code>
-								<span>Pantau semua repo proyek GitHub (live)</span>
-							</button>
-							<button type="button" class="cmd-item" data-cmd="/plan refactor UI landing page agar anti-slop">
-								<code>/plan &lt;tugas&gt;</code>
-								<span>Planning Ponytail 5 + saran model interaktif</span>
-							</button>
-							<button type="button" class="cmd-item" data-cmd="/model">
-								<code>/model</code>
-								<span>Interactive Model Advisor (hemat kuota)</span>
+								<span>Update singkat proyek terbaru hari ini</span>
 							</button>
 							<button type="button" class="cmd-item" data-cmd="/memory">
 								<code>/memory</code>
-								<span>Global Long-Term Memory Miss Yuki</span>
+								<span>Lihat ingatan jangka panjang Yuki</span>
 							</button>
 							<button type="button" class="cmd-item" data-cmd="/ponytail">
 								<code>/ponytail</code>
-								<span>Mode hemat token Ponytail 5 (lite/full/ultra)</span>
+								<span>Atur mode hemat token (Ponytail 5)</span>
 							</button>
 							<button type="button" class="cmd-item" data-cmd="/video">
 								<code>/video</code>
-								<span>Video Editing &amp; Motion Graphics (18 repos)</span>
-							</button>
-							<button type="button" class="cmd-item" data-cmd="/search ffmpeg">
-								<code>/search ffmpeg</code>
-								<span>Pencarian teks penuh di 85 repositori</span>
+								<span>Paket editing video &amp; animasi (18 repo)</span>
 							</button>
 							<button type="button" class="cmd-item" data-cmd="/status">
 								<code>/status</code>
-								<span>Status Miss Yuki 24/7 &amp; biaya Rp 0</span>
+								<span>Cek status bot 24/7 &amp; biaya Rp 0</span>
 							</button>
 						</div>
 					</aside>
@@ -297,7 +293,7 @@ vercel --prod</pre>
 								<span class="chat-avatar" aria-hidden="true">MY</span>
 								<div>
 									<div class="chat-peer-name" id="simBotTitle">Miss Yuki (@Miss_Yuki_Antigravity_bot)</div>
-									<div class="chat-peer-status">J.A.R.V.I.S. core · Ponytail 5 · live</div>
+									<div class="chat-peer-status">online · asisten pribadi global · Ponytail 5</div>
 								</div>
 							</div>
 							<button type="button" class="btn btn-secondary btn-sm" id="btnResetSim">Bersihkan Chat</button>
@@ -308,10 +304,10 @@ vercel --prod</pre>
 						<form class="chat-composer" id="simForm">
 							<input
 								id="simInput"
-								class="input is-mono"
+								class="input"
 								type="text"
 								autocomplete="off"
-								placeholder="Ketik perintah (/video, /search whisper, atau kata kunci)..."
+								placeholder="Chat biasa aja, misal: 'cek semua proyek dong' atau 'pakai model apa buat debug?'..."
 							/>
 							<button type="submit" class="btn btn-primary" id="btnSimSend">Kirim</button>
 						</form>

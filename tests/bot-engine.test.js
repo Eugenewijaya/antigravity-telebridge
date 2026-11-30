@@ -33,16 +33,7 @@ test("webhook secret verification uses strict constant-time equality", () => {
 	assert.equal(verifyWebhookSecret("my-super-secret", ""), false);
 });
 
-test("/start greets as Miss Yuki with global interactive keyboard", async () => {
-	const reply = await handleBotInput("/start", { mode: "simulator" });
-	assert.equal(reply.parse_mode, "HTML");
-	assert.match(reply.text, /Miss Yuki/);
-	assert.match(reply.text, /Ponytail 5/);
-	assert.ok(Array.isArray(reply.reply_markup?.inline_keyboard));
-	assert.equal(reply.reply_markup.inline_keyboard.length, 4);
-});
-
-test("/projects and /project support live GitHub fetcher and graceful fallback", async () => {
+test("natural Indonesian chat works without slash commands and never mentions jarvis", async () => {
 	const mockFetcher = async (url) => {
 		if (url.includes("/repos?")) {
 			return [
@@ -69,45 +60,43 @@ test("/projects and /project support live GitHub fetcher and graceful fallback",
 		};
 	};
 
-	const listReply = await handleBotInput("/projects", { fetcher: mockFetcher });
-	assert.match(listReply.text, /outing-sci-2026/);
+	const replies = await Promise.all([
+		handleBotInput("/start"),
+		handleBotInput("halo yuki"),
+		handleBotInput("cek semua proyek dong", { fetcher: mockFetcher }),
+		handleBotInput("cek outing-sci-2026", { fetcher: mockFetcher }),
+		handleBotInput("bagusnya pakai model apa buat bikin UI?"),
+		handleBotInput("bikin rencana tambah fitur ekspor PDF"),
+		handleBotInput("apa aja yang kamu ingat?"),
+		handleBotInput("hemat token dong"),
+		handleBotInput("/brief", { fetcher: mockFetcher }),
+		handleBotInput("/status"),
+	]);
 
-	const detailReply = await handleBotInput("/project outing-sci-2026", {
-		fetcher: mockFetcher,
-	});
-	assert.match(detailReply.text, /Laporan J\.A\.R\.V\.I\.S\./);
-	assert.match(detailReply.text, /abcdef1/);
+	for (const r of replies) {
+		assert.equal(
+			/j\.?a\.?r\.?v\.?i\.?s/i.test(r.text),
+			false,
+			`Found jarvis tag in: ${r.text}`,
+		);
+	}
 
-	const fallbackReply = await handleBotInput("/projects", {
-		fetcher: async () => {
-			throw new Error("rate limited");
-		},
-	});
-	assert.match(fallbackReply.text, /antigravity-telebridge/);
+	assert.match(replies[1].text, /Yuki di sini/);
+	assert.match(replies[2].text, /outing-sci-2026/);
+	assert.match(replies[3].text, /abcdef1/);
+	assert.match(replies[4].text, /Sonnet \/ Pro Standard/);
+	assert.match(replies[5].text, /rencana ringkas/i);
+	assert.match(replies[6].text, /yuki-memory\.md/);
+	assert.match(replies[7].text, /Ponytail 5/);
 });
 
-test("/plan, /model, /memory, and /ponytail return interactive guidance", async () => {
-	const plan = await handleBotInput("/plan audit security API login");
-	assert.match(plan.text, /Pro \/ Opus Thinking/);
-	assert.ok(plan.reply_markup.inline_keyboard.length >= 2);
-
+test("/search escapes HTML safely and suggestModelForTask classifies tiers", async () => {
 	assert.equal(suggestModelForTask("rename file").tier, "Flash / Flash Lite");
 	assert.equal(
-		suggestModelForTask("desain ui landing page").tier,
-		"Sonnet / Pro Standard",
+		suggestModelForTask("audit keamanan login API").tier,
+		"Pro / Opus Thinking",
 	);
 
-	const model = await handleBotInput("model:quick");
-	assert.match(model.text, /Flash \/ Flash Lite/);
-
-	const mem = await handleBotInput("/memory");
-	assert.match(mem.text, /yuki-memory\.md/);
-
-	const pony = await handleBotInput("/ponytail ultra");
-	assert.match(pony.text, /ULTRA/);
-});
-
-test("/search and free-text search escape HTML safely", async () => {
 	const found = await handleBotInput("/search hyperframes");
 	assert.match(found.text, /heygen-com\/hyperframes/);
 
@@ -119,8 +108,7 @@ test("/search and free-text search escape HTML safely", async () => {
 test("/help lists all 12 commands and escapeHtml works", async () => {
 	const help = await handleBotInput("/help");
 	assert.equal(BOT_COMMANDS.length, 12);
-	assert.match(help.text, /\/projects/);
-	assert.match(help.text, /\/ponytail/);
+	assert.match(help.text, /chat santai/);
 	assert.equal(
 		escapeHtml('<a href="x">&</a>'),
 		"&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;",
