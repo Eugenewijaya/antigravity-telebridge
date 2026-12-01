@@ -45,6 +45,8 @@ SKILLS_INDEX_FILE = MEMORY_DIR / "yuki-skills-index.json"
 SKILLS_STATE_FILE = MEMORY_DIR / ".skills-state.json"
 BRIDGE_SECRET_FILE = MEMORY_DIR / ".bridge-secret"
 PID_FILE = MEMORY_DIR / ".yuki-daemon.pid"
+SUPERVISOR_PID_FILE = MEMORY_DIR / ".yuki-supervisor.pid"
+DAEMON_LOG_FILE = MEMORY_DIR / "yuki-daemon.log"
 YUKI_SKILL_FILE = HOME / ".gemini" / "skills" / "miss-yuki-assistant" / "SKILL.md"
 
 WORKSPACE_REPOS_DIR = HOME / "Eugenewijaya"
@@ -869,23 +871,65 @@ def process_queued_bridge_jobs() -> int:
     return processed
 
 
+def live_pid(pid_file: pathlib.Path, marker: str) -> int | None:
+    """Return PID from pid_file only if that process is alive AND really is ours (guards against PID reuse after VM restore)."""
+    try:
+        pid = int(pid_file.read_text(encoding="utf-8").strip())
+        cmdline = pathlib.Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "ignore")
+        return pid if "yuki-brain" in cmdline and marker in cmdline else None
+    except Exception:
+        return None
+
+
+def cmd_ensure(quiet: bool = False) -> None:
+    """Start a detached supervisor (survives shell/turn exit) if daemon is not already running. Cheap: no network."""
+    if live_pid(PID_FILE, "daemon") or live_pid(SUPERVISOR_PID_FILE, "supervise"):
+        if not quiet:
+            print("Yuki Antigravity bridge already running.")
+        return
+    MEMORY_DIR.mkdir(parents=True, exist_ok=True)
+    with DAEMON_LOG_FILE.open("a", encoding="utf-8") as log:
+        subprocess.Popen(  # noqa: S603 - fixed argv: this interpreter + this script
+            [sys.executable, str(pathlib.Path(__file__).resolve()), "supervise"],
+            stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True, close_fds=True,
+        )
+    if not quiet:
+        print(f"Yuki Antigravity bridge started (log: {DAEMON_LOG_FILE}).")
+
+
+def cmd_supervise() -> None:
+    """Keep the daemon alive forever: restart it 5s after any crash."""
+    if live_pid(SUPERVISOR_PID_FILE, "supervise"):
+        return
+    SUPERVISOR_PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    script = str(pathlib.Path(__file__).resolve())
+    try:
+        while True:
+            if not live_pid(PID_FILE, "daemon"):
+                print(f"[yuki-supervisor] {datetime.now(UTC).isoformat()} starting daemon", flush=True)
+                subprocess.run([sys.executable, script, "daemon"], check=False)  # noqa: S603 - fixed argv
+            time.sleep(5)
+    finally:
+        SUPERVISOR_PID_FILE.unlink(missing_ok=True)
+
+
 def cmd_daemon() -> None:
     MEMORY_DIR.mkdir(parents=True, exist_ok=True)
     # Prevent duplicate daemon instances
-    if PID_FILE.exists():
-        try:
-            old_pid = int(PID_FILE.read_text(encoding="utf-8").strip())
-            os.kill(old_pid, 0)
-            print(f"Yuki Antigravity daemon already running (PID {old_pid}).")
-            return
-        except Exception:
-            pass
+    old_pid = live_pid(PID_FILE, "daemon")
+    if old_pid:
+        print(f"Yuki Antigravity daemon already running (PID {old_pid}).")
+        return
     PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
 
     print(f"[yuki-daemon] Starting Antigravity Full-Access Bridge + Auto-Learn Watcher (PID {os.getpid()})", flush=True)
-    send_heartbeat()
-    scan = cmd_learn(notify=False, quiet=False)
-    send_heartbeat(scan)
+    scan = None
+    try:
+        send_heartbeat()
+        scan = cmd_learn(notify=False, quiet=False)
+        send_heartbeat(scan)
+    except Exception as exc:
+        print(f"[yuki-daemon] startup error (continuing, will retry on next heartbeat): {exc}", file=sys.stderr, flush=True)
     last_fp = compute_watch_fingerprint()
     last_hb = time.time()
 
@@ -969,19 +1013,12 @@ def cmd_complete(order_id: str, note: str = "Selesai dikerjakan di Antigravity")
 
 
 def cmd_status() -> None:
-    daemon_running = False
-    pid = None
-    if PID_FILE.exists():
-        try:
-            pid = int(PID_FILE.read_text(encoding="utf-8").strip())
-            os.kill(pid, 0)
-            daemon_running = True
-        except Exception:
-            daemon_running = False
+    pid = live_pid(PID_FILE, "daemon")
     idx = json.loads(SKILLS_INDEX_FILE.read_text(encoding="utf-8")) if SKILLS_INDEX_FILE.exists() else {}
     print(json.dumps({
-        "daemonRunning": daemon_running,
-        "pid": pid if daemon_running else None,
+        "daemonRunning": bool(pid),
+        "pid": pid,
+        "supervisorPid": live_pid(SUPERVISOR_PID_FILE, "supervise"),
         "activeSkills": idx.get("activeSkillsCount", 0),
         "upstreamPacks": idx.get("upstreamPacksCount", 0),
         "totalSkillDocs": idx.get("totalSkillDocs", 0),
@@ -992,7 +1029,7 @@ def cmd_status() -> None:
 
 def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage: yuki-brain <learn|daemon|push-context|inbox|complete|status>", file=sys.stderr)
+        print("Usage: yuki-brain <learn|daemon|ensure|supervise|push-context|inbox|complete|status>", file=sys.stderr)
         return 1
     cmd = sys.argv[1]
     flags = set(sys.argv[2:])
@@ -1000,6 +1037,10 @@ def main() -> int:
         cmd_learn(notify="--notify" in flags, quiet="--quiet" in flags)
     elif cmd == "daemon":
         cmd_daemon()
+    elif cmd == "ensure":
+        cmd_ensure(quiet="--quiet" in flags)
+    elif cmd == "supervise":
+        cmd_supervise()
     elif cmd == "inbox":
         cmd_inbox(quiet="--quiet" in flags)
     elif cmd == "complete" and len(sys.argv) >= 3:
